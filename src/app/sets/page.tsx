@@ -1,105 +1,57 @@
 "use client";
 
-import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {Link} from "@/fsd/shared/ui";
+import {TSet, useSetsListSearch} from "@/fsd/entities/sets";
+import {useInView} from "react-intersection-observer";
 
+const DEFAULT_LIMIT = 10;
 
-type TSet = {
-    id: number;
-    name: string;
-    createdAt: string;
-    updatedAt: string;
-}
-
-type TFilters = {
-    name: string
-}
-
-type TPaginationRequest = {
-    offset: number;
-    limit: number;
-}
-
-type TPaginationResponse = {
-    offset: number;
-    limit: number;
-    total: number;
-}
-
-type TSort = {
-    sortBy: string;
-    sortOrder: string;
-}
-
-type TSetsSearchResponse = {
-    data: {
-        sets: TSet[]
-    };
-    meta: {
-        filters: TFilters;
-        pagination: TPaginationResponse;
-        sort: TSort;
-    }
-}
-
-const LIMIT = 25;
-const BE_ENDPOINT = process.env.NEXT_PUBLIC_BE_ENDPOINT;
-
+// TODO: разделить на компоненты
 export default function SetsPage() {
-    const [page, setPage] = useState(0);
-    const [sets, setSets] = useState<TSet[]>([])
+    const {ref, inView} = useInView();
+    const [page, setPage] = useState(1);
     const [name, setName] = useState("");
-    const [load, setLoad] = useState<0 | 1 | 2>(0);
-    const [loadTrigger, setLoadTrigger] = useState<boolean>(false);
-    const [pagination, setPagination] = useState<TPaginationResponse | null>(null)
-    const setEls = useMemo(() =>
-            sets.map(({id, name}) => (
-                <li key={id} className="m-1">
-                    <Link href={`/sets/${id}`} className="text-lg">{name}</Link>
-                </li>
-            ))
-        , [sets])
-    const ref = useRef<HTMLDivElement>(null);
-
-    useLayoutEffect(() => {
-        if (!ref.current) {
-            return
+    const [sets, setSets] = useState<TSet[]>([]);
+    const query = useMemo(()=>{
+        return {
+            "filters.name": name,
+            "pagination.limit": DEFAULT_LIMIT,
+            "pagination.offset": DEFAULT_LIMIT * (page - 1),
+            "sort.sortBy": "name",
+            "sort.sortOrder": "ASC",
         }
-
-        const observer = new IntersectionObserver(()=>{
-            setLoadTrigger(true)
-        })
-
-        observer.observe(ref.current)
-    }, []);
+    },[name, page])
+    // TODO: убрать двойную загрузку страницы за раз (данные верные, но по 2 и более страницы подряд запрашивает)
+    const {data: res, isLoading} = useSetsListSearch(query);
+    const setEls = useMemo(() => {
+        return sets.map(({id, name}) => (
+            <li key={id} className="m-1">
+                <Link href={`/sets/${id}`} className="text-lg">{name}</Link>
+            </li>
+        ))
+    }, [sets])
 
     useEffect(() => {
-        console.log(load, loadTrigger, pagination)
-        if (load != 1 && loadTrigger && pagination && +pagination.offset + +pagination.limit < +pagination.total) {
-            setLoad(0)
-        }
-    }, [load, loadTrigger, pagination]);
-
-    useEffect(()=> {
-        if (!BE_ENDPOINT || load != 0) {
+        if (!res?.data.sets) {
             return
         }
 
-        const url = new URL(BE_ENDPOINT);
-        url.pathname = "api/v1/set/search";
-        url.search = `filters.name=${name}&pagination.limit=${LIMIT}&pagination.offset=${page * LIMIT}&sort.sortBy=name&sort.sortOrder=ASC`;
+        setSets((sets)=> [...sets,...res.data.sets])
+    }, [res?.data.sets]);
 
-        setLoad(1)
-        fetch(url.toString())
-            .then(res=>res.json())
-            .then((res:TSetsSearchResponse)=> {
-                setPage(page +1)
-                setSets([...sets,...res.data.sets]);
-                setPagination(res.meta.pagination)
-                setLoad(2)
-                setLoadTrigger(false)
-            })
-    },[load, name, page, sets])
+    useEffect(() => {
+        if (!res) {
+            return
+        }
+
+        const {offset,limit,total} = res?.meta.pagination
+        const isMoreToLoad = +offset + +limit < +total;
+
+        if (!isLoading && inView && isMoreToLoad) {
+            setPage((page)=> page +1)
+        }
+    }, [isLoading, inView, res]);
 
     return (
         <main className="flex flex-col max-w-full h-screen p-2 bg-gray-800 overflow-y-scroll">

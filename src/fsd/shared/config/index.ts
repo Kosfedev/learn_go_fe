@@ -1,0 +1,1 @@
+export {BE_ENDPOINT} from './backend';
