@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useMemo, useState} from "react";
+import {ChangeEvent, useCallback, useEffect, useMemo, useState} from "react";
 import {Link} from "@/fsd/shared/ui";
 import {TSet, useSetsListSearch} from "@/fsd/entities/sets";
 import {useInView} from "react-intersection-observer";
@@ -53,6 +53,11 @@ export default function SetsPage() {
         }
     }, [isLoading, inView, res]);
 
+    const handleSearch = useCallback((e: ChangeEvent<HTMLInputElement>)=>{
+        setName(e.target.value);
+        setSets([])
+    },[])
+
     return (
         <main className="flex flex-col max-w-full h-screen p-2 bg-gray-800 overflow-y-scroll">
             <h1 className="text-2xl font-bold text-gray-300">
@@ -63,7 +68,7 @@ export default function SetsPage() {
                 <input id="search"
                        className="bg-gray-900 border-1 border-indigo-600"
                        defaultValue={name}
-                       onChange={(e)=>setName(e.target.value)}
+                       onChange={handleSearch}
                 />
                 <div>
                     <button>По возрастанию</button>
