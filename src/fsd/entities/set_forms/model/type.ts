@@ -1,37 +1,9 @@
-export type TSet = {
-    id: number;
-    name: string;
-    createdAt: string;
-    updatedAt: string;
-}
+import {TQuestion} from "@/fsd/entities/questions";
+import {TSet} from "@/fsd/entities/sets";
 
-export type TFilters = {
-    name: string
-}
-
-export type TPaginationRequest = {
-    offset: number;
-    limit: number;
-}
-
-export type TPaginationResponse = {
-    offset: number;
-    limit: number;
-    total: number;
-}
-
-export type TSort = {
-    sortBy: string;
-    sortOrder: string;
-}
-
-export type TSetsSearchResponse = {
+export type TSetFormResponse = {
     data: {
-        sets: TSet[]
+        set: TSet,
+        questions: TQuestion[],
     };
-    meta: {
-        filters: TFilters;
-        pagination: TPaginationResponse;
-        sort: TSort;
-    }
 }

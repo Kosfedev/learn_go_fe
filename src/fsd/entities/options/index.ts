@@ -1,0 +1,1 @@
+export type {TOption} from './model/types'

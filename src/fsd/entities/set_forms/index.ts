@@ -1,2 +1,2 @@
-export {useSetsListSearch} from "./api/api"
-export type {TSet} from "./model/type"
+export {useGetSetForm} from "./api/api"
+export type {TSetFormResponse} from "./model/type"

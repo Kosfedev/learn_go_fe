@@ -9,11 +9,6 @@ export type TFilters = {
     name: string
 }
 
-export type TPaginationRequest = {
-    offset: number;
-    limit: number;
-}
-
 export type TPaginationResponse = {
     offset: number;
     limit: number;

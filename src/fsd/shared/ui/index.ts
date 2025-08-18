@@ -1,1 +1,2 @@
-export {Link} from './link/link'
+export {Link} from './link/Link'
+export {Button} from './button/Button'

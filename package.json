@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.85.3",
+    "classnames": "^2.5.1",
     "next": "15.4.6",
     "query-string": "^9.2.2",
     "react": "19.1.0",
